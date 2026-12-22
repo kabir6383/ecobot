@@ -1,0 +1,14 @@
+{
+  "name": "ecobot-root",
+  "version": "1.0.0",
+  "description": "EcoBot - AI-Powered Energy Management & GenAI Chatbot Service Platform",
+  "scripts": {
+    "start:backend": "cd backend && npm start",
+    "start:frontend": "cd frontend && npm run dev",
+    "dev:backend": "cd backend && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev"
+  },
+  "keywords": ["ecobot", "energy-management", "genai", "llm", "react", "node", "express", "mongodb"],
+  "author": "EcoBot Full Stack AI",
+  "license": "ISC"
+}

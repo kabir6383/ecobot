@@ -1,0 +1,83 @@
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.feature_extraction.text import TfidfVectorizer
+from nltk.tokenize import word_tokenize
+from nltk.corpus import stopwords
+import nltk
+
+# Download required NLTK data
+nltk.download('punkt')
+nltk.download('stopwords')
+
+# Define energy-related intents and responses
+intents = {
+    'greeting': ['hello', 'hi', 'hey'],
+    'energy_usage': ['energy usage', 'view energy usage'],
+    'energy_saving_tips': ['energy-saving tips', 'reduce energy consumption'],
+    'energy_goals': ['set energy goals', 'energy objectives']
+}
+
+responses = {
+    'greeting': [
+        'Hello! Welcome to EcoBot. How can I assist you with energy management today?',
+        'Hi! What energy-related questions do you have?',
+        'Hey! Let\'s discuss energy efficiency.'
+    ],
+    'energy_usage': [
+        'Your current energy usage is {} kWh.',
+        'Please select an option: 1. View historical data, 2. Set energy goals, 3. Get personalized recommendations'
+    ],
+    'energy_saving_tips': [
+        'Consider replacing incandescent bulbs with LEDs.',
+        'Adjust thermostat settings.',
+        'Upgrade to energy-efficient appliances.'
+    ],
+    'energy_goals': [
+        'Set energy goals.',
+        'Reduce energy consumption by {}%.'
+    ]
+}
+
+# Create a TF-IDF vectorizer
+vectorizer = TfidfVectorizer()
+
+# Fit the vectorizer to the intents
+# This step is crucial as it allows the vectorizer to learn the vocabulary and IDF weights from the intents data.
+vectorizer.fit([' '.join(intents[i]) for i in intents])
+
+# Define a function to process user input
+def process_input(input_text):
+    tokens = word_tokenize(input_text)
+    tokens = [t for t in tokens if t.isalpha()]
+    tokens = [t.lower() for t in tokens]
+    tokens = [t for t in tokens if t not in stopwords.words('english')]
+    return ' '.join(tokens)
+
+# Define a function to classify user intent
+def classify_intent(input_text):
+    input_text = process_input(input_text)
+    input_vector = vectorizer.transform([input_text])
+    classifier = MultinomialNB()
+    classifier.fit(vectorizer.transform([' '.join(intents[i]) for i in intents]), list(intents.keys()))
+    return classifier.predict(input_vector)[0]
+
+# Define a function to generate chatbot response
+def generate_response(input_text):
+    intent = classify_intent(input_text)
+    response = np.random.choice(responses[intent])
+    return response
+
+
+import nltk
+# Download the missing NLTK resource required for tokenization
+nltk.download('punkt_tab')
+
+# Test the chatbot
+while True:
+    user_input = input('User: ')
+    if user_input.lower() in ['exit', 'quit', 'q']:
+        print('EcoBot: Goodbye!')
+        break
+    print('EcoBot:', generate_response(user_input))
